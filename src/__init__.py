@@ -1,0 +1,1 @@
+"""Wanted Escape source package."""
