@@ -4,7 +4,7 @@ from .world import World, Player, Police, load_levels, load_assets, TILE
 from .ai import update_police, manhattan
 
 WIDTH = 960
-HEIGHT = 720
+HEIGHT = 900
 FPS = 60
 
 STATE_MENU = "menu"

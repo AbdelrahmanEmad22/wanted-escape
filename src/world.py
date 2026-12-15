@@ -71,11 +71,10 @@ class Police:
         self.path = []
         self.alert = False
         self.respawn = pos
-        self.move_delay = 14  # frames
+        self.move_delay = 14  
         self.move_timer = 0
 
     def speed_for(self, dist, chasing):
-        # faster when close or chasing
         if chasing and dist <= 4:
             return 6
         if chasing:
