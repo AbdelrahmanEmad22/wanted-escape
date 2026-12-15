@@ -1,49 +1,39 @@
-﻿# Wanted Escape
+# Wanted Escape
 
-لعبة تسلل (stealth maze) لمشروع الذكاء الاصطناعي - EELU (Fall 2026-2027).
+Stealth maze-escape game for the EELU AI project (Fall 2026-2027).
 
-**الفكرة:** أنت هارب جوه متاهة. تجمع الـ loot وبعدين توصل للـ EXIT قبل ما الحراس يمسكوك أو الوقت يخلص. الحراس بيستخدموا DFS / BFS / A*.
+## Idea
+You play as a thief inside a maze. Collect all money bags, then reach the exit without getting caught by the police.
 
-- **Deadline:** 17/12/2026
-- **Language:** Python 3.11+ (Pygame)
-
-> الملفات فيها stubs (أسماء الدوال + TODO) بس. كل واحد يكتب الجزء بتاعه بنفسه.
+## Features
+- Grid-based maze movement (4 directions)
+- 6 levels with increasing difficulty
+- Loot collection system (money bags)
+- Exit opens after collecting all required loot
+- Police enemies with AI pathfinding (BFS / DFS / A*)
+- Simple game states: menu, playing, win, lose
 
 ## Team
 
-| Member | GitHub | الجزء |
+| Member | GitHub | Role |
 |---|---|---|
-| Abdelrahman Emad | [@AbdelrahmanEmad22](https://github.com/AbdelrahmanEmad22) | Grid + Player + Game loop + Render |
-| Ahmed Harby | [@0x7aRby](https://github.com/0x7aRby) | Search (BFS/DFS/A*/Greedy) + Guard brain |
-| Ahmed Saber | [@AhmedSaber902](https://github.com/AhmedSaber902) | Vision/FOV + FSM + UI + Levels |
+| Abdelrahman Emad | [@AbdelrahmanEmad22](https://github.com/AbdelrahmanEmad22) | Game loop, input, rendering, game states (`main.py`, `src/game.py`) |
+| Ahmed Harby | [@0x7aRby](https://github.com/0x7aRby) | Search algorithms and police AI (`src/ai.py`) |
+| Ahmed Saber | [@AhmedSaber902](https://github.com/AhmedSaber902) | World/levels/entities/assets loading (`src/world.py`, `data/levels/`, `assets/`) |
 
-### Abdelrahman Emad
-- `src/grid.py` (Grid)
-- `src/entities.py` (Player)
-- `src/game.py` (Game loop)
-- `src/render.py` (drawing)
-- `tests/test_grid.py`
+## Algorithms (AI)
+- **BFS**: used for shortest-path style chasing behavior.
+- **DFS**: used as an alternative search behavior.
+- **A\***: used for heuristic-based chasing (Manhattan distance), with frequent replanning.
 
-### Ahmed Harby
-- `src/search.py` (BFS / DFS / A* / Greedy + SearchResult)
-- `src/guard_brain.py` (guard movement + replanning)
-- `src/entities.py` (Guard movement helpers)
-- `tests/test_search.py`
+Police behavior also includes simple difficulty scaling:
+- more police in later levels
+- faster chase when close / alerted
+- basic cutoff behavior (not only direct chasing)
 
-### Ahmed Saber
-- `src/vision.py` (LOS/FOV + GuardFSM)
-- `src/ui.py` (HUD/Menu)
-- `src/level_loader.py` (load/validate levels) + `data/levels/*.json`
-- `tests/test_vision.py`
-
-## Rules
-
-- جمع كل الـ loot ثم ادخل الـ EXIT = win.
-- الحارس يمسكك أو الوقت يخلص = lose.
-- الصعوبة:
-  - Easy: DFS
-  - Normal: BFS
-  - Hard: A*
+## Requirements
+- Python 3.11+
+- Pygame
 
 ## Run
 
@@ -56,28 +46,48 @@ pip install -r requirements.txt
 python main.py
 ```
 
-اللعبة هتشتغل لما الأجزاء الأساسية تتكتب. دلوقتي شغّل التست بتاع جزءك.
-
 ## Controls
+- Move: Arrow Keys or WASD (hold to keep moving)
+- Restart level: `R`
+- Start / Next level: `Enter`
+- Quit: `Esc`
 
-- Move: WASD / Arrows
-- Debug: F1
-- Restart: R
-- Pause/Back: Esc
-- Confirm: Enter
+## How to Play
+1. Start the game.
+2. Move through the maze and collect all money bags.
+3. After all bags are collected, go to the exit tile.
+4. Avoid police. If a police catches you, you lose the level.
 
-## Build order (بسيط)
+## Levels
+- `data/levels/level1.json` to `data/levels/level6.json`
+- Loot count increases by level (starts at 7)
+- Police count/behavior becomes harder in later levels
 
-1. **Abdelrahman**: `src/grid.py` + `tests/test_grid.py`
-2. **Harby**: `src/search.py` + `tests/test_search.py`
-3. **Saber**: `src/vision.py` + `tests/test_vision.py`
-4. **Saber**: `level_loader.py` + level JSON
-5. **Harby**: `guard_brain.py` (+ Guard helpers in `entities.py`)
-6. **Abdelrahman/Saber**: `game.py` + `render.py` + `ui.py`
+## Project Structure
+
+```text
+wanted-escape/
+??? assets/
+?   ??? thief.png
+?   ??? police.png
+?   ??? money.png
+?   ??? wall.png
+?   ??? floor.png
+?   ??? exit.png
+??? data/
+?   ??? levels/
+?       ??? level1.json ... level6.json
+??? src/
+?   ??? __init__.py
+?   ??? game.py      # Abdelrahman
+?   ??? ai.py        # Harby
+?   ??? world.py     # Saber
+??? main.py
+??? requirements.txt
+??? README.md
+```
 
 ## Notes
-
-- الإحداثيات `(x, y)` = (column, row) => `rows[y][x]`
-- الاتجاهات: up, right, down, left = `[(0,-1),(1,0),(0,1),(-1,0)]`
-- رموز الخريطة: `# . P E L G`
-- كل واحد يكتب كوده بنفسه ويقدر يشرحه.
+- Coordinates use `(x, y)` format (column, row).
+- Levels are stored as JSON grid maps.
+- This repository keeps documentation in `README.md` only.
