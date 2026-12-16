@@ -41,6 +41,8 @@ class Game:
         self.move_timer = 0
         self.held_dir = None
         self.load_level(self.level_index)
+        self.state = STATE_MENU
+        self.message = "Press ENTER to start"
 
     def load_level(self, index):
         data = self.level_data[index]
