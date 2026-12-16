@@ -1,6 +1,7 @@
-﻿import json
+﻿# src/world.py
+# Ahmed Saber: levels, world grid, entities, assets
+import json
 import os
-import random
 import pygame
 
 TILE = 24
@@ -71,10 +72,11 @@ class Police:
         self.path = []
         self.alert = False
         self.respawn = pos
-        self.move_delay = 14  
+        self.move_delay = 14  # frames
         self.move_timer = 0
 
     def speed_for(self, dist, chasing):
+        # faster when close or chasing
         if chasing and dist <= 4:
             return 6
         if chasing:
@@ -98,9 +100,9 @@ def load_levels(folder):
     return levels
 
 
-def load_assets():
+def load_assets(tile_size=TILE):
     assets = {}
-    size = (TILE, TILE)
+    size = (tile_size, tile_size)
     assets["thief"] = load_image("assets/thief.png", size)
     assets["police"] = load_image("assets/police.png", size)
     assets["money"] = load_image("assets/money.png", size)

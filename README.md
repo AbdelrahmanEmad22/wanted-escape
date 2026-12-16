@@ -89,5 +89,5 @@ wanted-escape/
 
 ## Notes
 - Coordinates use `(x, y)` format (column, row).
-- Levels are stored as JSON grid maps.
+- Levels are stored as JSON maps and the game auto-fits tile size to the window.
 - This repository keeps documentation in `README.md` only.
