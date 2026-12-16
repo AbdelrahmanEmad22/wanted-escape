@@ -14,6 +14,15 @@ STATE_PLAY = "play"
 STATE_WIN = "win"
 STATE_LOSE = "lose"
 STATE_ALL_DONE = "all_done"
+STATE_DIFFICULTY_MENU = "difficulty_menu"
+DIFFICULTY_EASY = "easy"
+DIFFICULTY_MEDIUM = "medium"
+DIFFICULTY_HARD = "hard"
+DIFFICULTY_SPEED_MULTIPLIER = {
+    "easy": 1.5,
+    "medium": 1.0,
+    "hard": 0.7,
+}
 
 
 class Game:
@@ -42,6 +51,7 @@ class Game:
         self.move_delay = 8
         self.move_timer = 0
         self.held_dir = None
+        self.difficulty = DIFFICULTY_MEDIUM
         self.load_level(self.level_index)
         self.state = STATE_MENU
         self.message = "Press ENTER to start"
@@ -125,6 +135,9 @@ class Game:
                 self.state = STATE_ALL_DONE
                 self.message = "You escaped with all the money!"
 
+    def difficulty_speed_multiplier(self):
+        return DIFFICULTY_SPEED_MULTIPLIER.get(self.difficulty, 1.0)
+
     def update(self):
         if self.state != STATE_PLAY:
             return
@@ -138,6 +151,9 @@ class Game:
                     return
 
         for p in self.police:
+            # Apply difficulty multiplier to police speed
+            speed_multiplier = DIFFICULTY_SPEED_MULTIPLIER.get(self.difficulty, 1.0)
+            p.move_delay = int(p.move_delay / self.difficulty_speed_multiplier(self.difficulty))
             update_police(p, self.player, self.world, self.police)
 
         for p in self.police:
