@@ -1,10 +1,12 @@
-﻿import os
+# src/game.py
+# Abdelrahman Emad: game loop, input, rendering, game states
+import os
 import pygame
 from .world import World, Player, Police, load_levels, load_assets, TILE
-from .ai import update_police, manhattan
+from .ai import update_police
 
 WIDTH = 960
-HEIGHT = 900
+HEIGHT = 800
 FPS = 60
 
 STATE_MENU = "menu"
@@ -12,6 +14,7 @@ STATE_PLAY = "play"
 STATE_WIN = "win"
 STATE_LOSE = "lose"
 STATE_ALL_DONE = "all_done"
+
 
 class Game:
     def __init__(self):
@@ -29,10 +32,9 @@ class Game:
         if not self.level_data:
             raise RuntimeError("No level files found in data/levels")
 
-        old = os.getcwd()
-        os.chdir(base)
-        self.assets = load_assets()
-        os.chdir(old)
+        self.base_dir = base
+        self.tile = TILE
+        self.assets = {}
 
         self.level_index = 0
         self.state = STATE_MENU
@@ -44,11 +46,23 @@ class Game:
         self.state = STATE_MENU
         self.message = "Press ENTER to start"
 
+    def prepare_level_view(self):
+        world = self.world
+        max_w = WIDTH - 80
+        max_h = HEIGHT - 170
+        tile = min(TILE, max_w // world.width, max_h // world.height)
+        self.tile = max(12, tile)
+        old = os.getcwd()
+        os.chdir(self.base_dir)
+        self.assets = load_assets(self.tile)
+        os.chdir(old)
+
     def load_level(self, index):
         data = self.level_data[index]
         self.world = World(data, index, len(self.level_data))
         self.player = Player(self.world.player_start)
         self.police = [Police(p["pos"], p["algo"]) for p in self.world.police_starts]
+        self.prepare_level_view()
         self.state = STATE_PLAY
         self.message = "Collect all money bags, then go to EXIT"
         self.held_dir = None
@@ -91,14 +105,12 @@ class Game:
     def move_player(self, direction):
         if self.state != STATE_PLAY:
             return
-
         self.player.move(direction, self.world)
 
         if self.player.pos in self.world.loot:
             self.world.loot.remove(self.player.pos)
             self.player.collected += 1
 
-       
         for p in self.police:
             if p.pos == self.player.pos:
                 self.state = STATE_LOSE
@@ -134,7 +146,6 @@ class Game:
                 self.message = "Caught! Press R to retry"
                 return
 
-        # win condition
         if not self.world.loot and self.player.pos == self.world.exit_pos:
             if self.level_index + 1 < len(self.level_data):
                 self.state = STATE_WIN
@@ -151,60 +162,59 @@ class Game:
 
     def draw_world(self):
         world = self.world
-        map_w = world.width * TILE
-        map_h = world.height * TILE
+        tile = self.tile
+        map_w = world.width * tile
+        map_h = world.height * tile
         offset_x = (WIDTH - map_w) // 2
-        offset_y = (HEIGHT - map_h) // 2 + 20
+        offset_y = (HEIGHT - map_h) // 2 + 30
 
         self.screen.fill((0, 0, 0))
 
-        # tiles
         for y in range(world.height):
             for x in range(world.width):
-                rect = pygame.Rect(offset_x + x * TILE, offset_y + y * TILE, TILE, TILE)
+                rect = pygame.Rect(offset_x + x * tile, offset_y + y * tile, tile, tile)
                 if world.rows[y][x] == "#":
                     self.draw_tile(self.screen, self.assets.get("wall"), (139, 57, 57), rect)
                 else:
                     self.draw_tile(self.screen, self.assets.get("floor"), (0, 0, 0), rect)
 
-        # exit
         ex, ey = world.exit_pos
-        exit_rect = pygame.Rect(offset_x + ex * TILE, offset_y + ey * TILE, TILE, TILE)
+        exit_rect = pygame.Rect(offset_x + ex * tile, offset_y + ey * tile, tile, tile)
         self.draw_tile(self.screen, self.assets.get("exit"), (50, 160, 70), exit_rect)
         if not world.loot:
             pygame.draw.rect(self.screen, (120, 255, 140), exit_rect, 2)
 
-        # loot
         for (x, y) in world.loot:
-            rect = pygame.Rect(offset_x + x * TILE, offset_y + y * TILE, TILE, TILE)
-            self.draw_tile(self.screen, self.assets.get("money"), (210, 170, 60), rect.inflate(-6, -6))
+            rect = pygame.Rect(offset_x + x * tile, offset_y + y * tile, tile, tile)
+            pad = max(2, tile // 6)
+            self.draw_tile(self.screen, self.assets.get("money"), (210, 170, 60), rect.inflate(-pad * 2, -pad * 2))
 
-        # player
         px, py = self.player.pos
-        prect = pygame.Rect(offset_x + px * TILE, offset_y + py * TILE, TILE, TILE)
-        self.draw_tile(self.screen, self.assets.get("thief"), (220, 220, 220), prect.inflate(-2, -2))
+        prect = pygame.Rect(offset_x + px * tile, offset_y + py * tile, tile, tile)
+        pad = 1 if tile < 20 else 2
+        self.draw_tile(self.screen, self.assets.get("thief"), (220, 220, 220), prect.inflate(-pad * 2, -pad * 2))
 
-        # police
         for p in self.police:
             x, y = p.pos
-            rect = pygame.Rect(offset_x + x * TILE, offset_y + y * TILE, TILE, TILE)
-            self.draw_tile(self.screen, self.assets.get("police"), (70, 120, 255), rect.inflate(-2, -2))
+            rect = pygame.Rect(offset_x + x * tile, offset_y + y * tile, tile, tile)
+            pad = 1 if tile < 20 else 2
+            self.draw_tile(self.screen, self.assets.get("police"), (70, 120, 255), rect.inflate(-pad * 2, -pad * 2))
             if p.alert:
                 pygame.draw.rect(self.screen, (255, 70, 70), rect, 2)
 
-        self.draw_hud(offset_y)
+        self.draw_hud()
 
-    def draw_hud(self, map_top):
+    def draw_hud(self):
         world = self.world
         loot_left = len(world.loot)
         text = f"Level {world.level_index + 1}/{world.total_levels}   Loot: {self.player.collected}/{world.total_loot}   Left: {loot_left}"
         surf = self.font.render(text, True, (240, 240, 240))
         self.screen.blit(surf, (20, 16))
 
-        hint = "Arrows/WASD: move   R: restart   ESC: quit"
+        hint = "Arrows/WASD: move (hold)   R: restart   ESC: quit"
         hint2 = "Goal: collect all money bags, then reach EXIT"
-        self.screen.blit(self.small_font.render(hint, True, (250, 250, 250)), (20, 44))
-        self.screen.blit(self.small_font.render(hint2, True, (250, 250, 250)), (20, 66))
+        self.screen.blit(self.small_font.render(hint, True, (180, 180, 180)), (20, 44))
+        self.screen.blit(self.small_font.render(hint2, True, (180, 220, 180)), (20, 66))
 
         if self.state in (STATE_WIN, STATE_LOSE, STATE_ALL_DONE, STATE_MENU):
             self.draw_center_message(self.message)
