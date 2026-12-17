@@ -2,6 +2,7 @@
 # Ahmed Saber: levels, world grid, entities, assets
 import json
 import os
+import re
 import pygame
 
 TILE = 24
@@ -91,7 +92,10 @@ def load_levels(folder):
     for name in os.listdir(folder):
         if name.lower().endswith(".json"):
             files.append(name)
-    files.sort()
+    def level_number(name):
+        nums = re.findall(r"\d+", name)
+        return int(nums[-1]) if nums else 0
+    files.sort(key=lambda name: (level_number(name), name))
     levels = []
     for name in files:
         path = os.path.join(folder, name)
