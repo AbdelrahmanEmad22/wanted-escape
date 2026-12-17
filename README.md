@@ -88,9 +88,13 @@ wanted-escape/
 +-- main.py
 +-- requirements.txt
 +-- README.md
++-- Wanted-Escape-Documentation.pdf
++-- Wanted-Escape-Documentation-AR.pdf
++-- Wanted-Escape-Presentation.pptx
 ```
 
 ## Notes
 - Coordinates use `(x, y)` format (column, row).
 - Levels are stored as JSON maps and the game auto-fits tile size to the window.
-- This repository keeps documentation in `README.md` only.
+- Documentation: `Wanted-Escape-Documentation.pdf` (English) and `Wanted-Escape-Documentation-AR.pdf` (Arabic).
+- Presentation: `Wanted-Escape-Presentation.pptx` (11 slides).
