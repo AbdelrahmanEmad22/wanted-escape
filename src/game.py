@@ -1,5 +1,3 @@
-# src/game.py
-# Abdelrahman Emad: game loop, input, rendering, game states
 import os
 import pygame
 from .world import World, Player, Police, load_levels, load_assets, TILE
@@ -25,6 +23,7 @@ class Game:
         self.font = pygame.font.SysFont("consolas", 22)
         self.big_font = pygame.font.SysFont("consolas", 42)
         self.small_font = pygame.font.SysFont("consolas", 18)
+        self.debug_font = pygame.font.SysFont("consolas", 14)
 
         base = os.path.dirname(os.path.dirname(__file__))
         level_dir = os.path.join(base, "data", "levels")
@@ -42,6 +41,7 @@ class Game:
         self.move_delay = 8
         self.move_timer = 0
         self.held_dir = None
+        self.show_ai = False
         self.load_level(self.level_index)
 
     def prepare_level_view(self):
@@ -158,6 +158,19 @@ class Game:
         else:
             pygame.draw.rect(surface, color, rect)
 
+    def draw_ai_label(self, rect, police):
+        algo = str(police.current_algo or police.algo).upper()
+        if algo in ("ASTAR", "A_STAR", "A*"):
+            algo = "A*"
+        label = f"{algo} / {police.state}"
+        text = self.debug_font.render(label, True, (255, 240, 160))
+        box = text.get_rect()
+        box.midbottom = (rect.centerx, rect.top - 2)
+        box.x = max(0, min(WIDTH - box.width, box.x))
+        bg = box.inflate(6, 4)
+        pygame.draw.rect(self.screen, (0, 0, 0), bg)
+        self.screen.blit(text, box)
+
     def draw_world(self):
         world = self.world
         tile = self.tile
@@ -199,6 +212,8 @@ class Game:
             self.draw_tile(self.screen, self.assets.get("police"), (70, 120, 255), rect.inflate(-pad * 2, -pad * 2))
             if p.alert:
                 pygame.draw.rect(self.screen, (255, 70, 70), rect, 2)
+            if self.show_ai:
+                self.draw_ai_label(rect, p)
 
         self.draw_hud()
 
@@ -209,7 +224,7 @@ class Game:
         surf = self.font.render(text, True, (240, 240, 240))
         self.screen.blit(surf, (20, 16))
 
-        hint = "Arrows/WASD: move (hold)   R: restart   ESC: quit"
+        hint = "Arrows/WASD: move (hold)   R: restart   M: AI info   ESC: quit"
         hint2 = "Goal: collect all money bags, then reach EXIT"
         self.screen.blit(self.small_font.render(hint, True, (180, 180, 180)), (20, 44))
         self.screen.blit(self.small_font.render(hint2, True, (180, 220, 180)), (20, 66))
@@ -257,6 +272,8 @@ class Game:
                         elif self.state == STATE_ALL_DONE:
                             self.level_index = 0
                             self.reset_level()
+                    elif event.key == pygame.K_m:
+                        self.show_ai = not self.show_ai
                     elif self.state == STATE_PLAY:
                         self.handle_play_input(event.key)
                 elif event.type == pygame.KEYUP and self.state == STATE_PLAY:

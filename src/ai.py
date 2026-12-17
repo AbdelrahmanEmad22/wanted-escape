@@ -133,12 +133,14 @@ def update_police(police, player, world, all_police):
     dist = manhattan(police.pos, player.pos)
     target, chasing = choose_target(police, player, world, all_police)
     police.alert = chasing
+    police.state = "CHASE" if chasing else "PATROL"
 
     should_plan = (not police.path) or chasing or (police.move_timer % 2 == 0)
     if should_plan:
         algo = police.algo
         if chasing and algo.upper() in ("BFS", "ASTAR", "A*", "A_STAR"):
             algo = "ASTAR"
+        police.current_algo = algo
         path = find_path(algo, police.pos, target, world)
         if (not path or len(path) < 2) and target != player.pos:
             path = find_path(algo, police.pos, player.pos, world)
@@ -158,7 +160,7 @@ def update_police(police, player, world, all_police):
             for n in world.neighbors(police.pos):
                 if n in occupied:
                     continue
-                p = find_path("ASTAR" if chasing else police.algo, n, target, world)
+                p = find_path(police.current_algo, n, target, world)
                 if p:
                     alts.append((len(p), n))
             if alts:

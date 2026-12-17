@@ -1,6 +1,4 @@
-﻿# src/world.py
-# Ahmed Saber: levels, world grid, entities, assets
-import json
+﻿import json
 import os
 import pygame
 
@@ -69,6 +67,8 @@ class Police:
     def __init__(self, pos, algo):
         self.pos = pos
         self.algo = algo
+        self.current_algo = algo
+        self.state = "PATROL"
         self.path = []
         self.alert = False
         self.respawn = pos

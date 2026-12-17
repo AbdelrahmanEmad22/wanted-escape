@@ -17,8 +17,8 @@ You play as a thief inside a maze. Collect all money bags, then reach the exit w
 
 | Member | GitHub | Role |
 |---|---|---|
-| Abdelrahman Emad | [@AbdelrahmanEmad22](https://github.com/AbdelrahmanEmad22) | Game loop, input, rendering, game states (`main.py`, `src/game.py`) |
-| Ahmed Harby | [@0x7aRby](https://github.com/0x7aRby) | Search algorithms and police AI (`src/ai.py`) |
+| Abdelrahman Emad | [@AbdelrahmanEmad22](https://github.com/AbdelrahmanEmad22) | Game loop, input, rendering, game states, AI-info overlay (`main.py`, `src/game.py`) |
+| Ahmed Harby | [@0x7aRby](https://github.com/0x7aRby) | Search algorithms, police AI, live AI state (`src/ai.py`) |
 | Ahmed Saber | [@AhmedSaber902](https://github.com/AhmedSaber902) | World/levels/entities/assets loading (`src/world.py`, `data/levels/`, `assets/`) |
 
 ## Algorithms (AI)
@@ -30,6 +30,8 @@ Police behavior also includes simple difficulty scaling:
 - more police in later levels
 - faster chase when close / alerted
 - basic cutoff behavior (not only direct chasing)
+
+Press `M` during the game to show the current algorithm and state (`PATROL` / `CHASE`) above each police.
 
 ## Requirements
 - Python 3.11+
@@ -50,6 +52,7 @@ python main.py
 - Move: Arrow Keys or WASD (hold to keep moving)
 - Restart level: `R`
 - Start / Next level: `Enter`
+- Show / hide AI info above police: `M`
 - Quit: `Esc`
 
 ## How to Play
@@ -67,24 +70,24 @@ python main.py
 
 ```text
 wanted-escape/
-??? assets/
-?   ??? thief.png
-?   ??? police.png
-?   ??? money.png
-?   ??? wall.png
-?   ??? floor.png
-?   ??? exit.png
-??? data/
-?   ??? levels/
-?       ??? level1.json ... level6.json
-??? src/
-?   ??? __init__.py
-?   ??? game.py      # Abdelrahman
-?   ??? ai.py        # Harby
-?   ??? world.py     # Saber
-??? main.py
-??? requirements.txt
-??? README.md
++-- assets/
+|   +-- thief.png
+|   +-- police.png
+|   +-- money.png
+|   +-- wall.png
+|   +-- floor.png
+|   +-- exit.png
++-- data/
+|   +-- levels/
+|       +-- level1.json ... level6.json
++-- src/
+|   +-- __init__.py
+|   +-- game.py      # Abdelrahman
+|   +-- ai.py        # Harby
+|   +-- world.py     # Saber
++-- main.py
++-- requirements.txt
++-- README.md
 ```
 
 ## Notes
