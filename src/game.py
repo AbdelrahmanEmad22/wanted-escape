@@ -154,7 +154,7 @@ class Game:
             # Apply difficulty multiplier to police speed
             speed_multiplier = DIFFICULTY_SPEED_MULTIPLIER.get(self.difficulty, 1.0)
             original_delay = p.move_delay
-            p.move_delay = int(original_delay / self.difficulty_speed_multiplier(self.difficulty))
+            p.move_delay = int(original_delay / self.difficulty_speed_multiplier())
             update_police(p, self.player, self.world, self.police)
             p.move_delay = original_delay
 
